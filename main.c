@@ -45,6 +45,15 @@
 #include "cy_retarget_io.h"
 #include "mtb_hal.h"
 
+/******************************************************************************
+* Macros
+*******************************************************************************/
+#if defined (CY_IP_M7CPUSS)
+#define DMAC_SW_TRIG (TRIG_OUT_MUX_3_MDMA_TR_IN0)
+#else
+#define DMAC_SW_TRIG (TRIG_OUT_MUX_2_MDMA_TR_IN0)
+#endif
+
 /* For the Retarget -IO (Debug UART) usage */
 static cy_stc_scb_uart_context_t    UART_context;           /** UART context */
 static mtb_hal_uart_t               UART_hal_obj;           /** Debug UART HAL object  */
@@ -100,8 +109,10 @@ int main(void)
     }
 
     /* Disable instruction and data cache. */
-    SCB_DisableDCache();
+#if defined (CY_DEVICE_TVIIBH8M)
     SCB_DisableICache();
+    SCB_DisableDCache();
+#endif
 
     /* Enable global interrupts */
     __enable_irq();
@@ -179,8 +190,7 @@ int main(void)
 
     /* Trigger DMA transfer via software */
     printf("Start DMA transfer!\r\n");
-    Cy_TrigMux_SwTrigger(TRIG_OUT_MUX_3_MDMA_TR_IN0, CY_TRIGGER_TWO_CYCLES);
-
+    Cy_TrigMux_SwTrigger(DMAC_SW_TRIG, CY_TRIGGER_TWO_CYCLES);
     /* We poll until DMA is finished. Alternatively, we could have registered an interrupt
      * handler and wait until the interrupt occurs.
      */
